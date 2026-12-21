@@ -124,6 +124,7 @@
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
+      align-items: start;
     }
 
     .card h2 {
@@ -205,6 +206,12 @@
     .sort-indicator {
       color: var(--accent);
       margin-left: 4px;
+    }
+
+    #radarList {
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .radar-item {
@@ -359,6 +366,7 @@
         <div id="radarList"></div>
       </div>
     </section>
+
 
     <section class="filters">
       <input
@@ -840,6 +848,7 @@
         }
       });
 
+
       historico.slice(0, 5).forEach(h => {
         alertas.push({
           nivel: "info", prioridade: 4, titulo: "Movimentação recente",
@@ -849,7 +858,7 @@
       });
 
       alertas.sort((a, b) => a.prioridade - b.prioridade);
-      return alertas.slice(0, 10);
+      return alertas.slice(0, 5);
     }
 
     // =====================================================
@@ -1007,7 +1016,7 @@
 
       const alertas = gerarAlertasRadar();
       document.getElementById("radarList").innerHTML = alertas.length
-        ? alertas.map(a => `
+        ? `<div class="radar-meta" style="margin:0 0 8px;">Exibindo ${alertas.length} alertas prioritários</div>` + alertas.map(a => `
             <div class="radar-item ${a.nivel}">
               <strong>${escapeAttr(a.titulo)}</strong>
               <div>${escapeAttr(a.detalhe)}</div>
@@ -1287,7 +1296,7 @@
       });
 
     // =====================================================
-    // 10. SINCRONIZAÇÃO GET COM GOOGLE APPS SCRIPT
+    // 10. SINCRONIZAÇÃO MANUAL: GOOGLE SHEETS
     // =====================================================
 
     async function sincronizar() {
@@ -1369,10 +1378,7 @@
         document.getElementById("syncStatus").textContent =
           `Sincronizado · ${vagas.length} vagas (${new Date().toLocaleTimeString("pt-BR")})`;
 
-        setFeedback(
-          `Sincronização concluída: ${vagas.length} vagas carregadas.`,
-          "ok"
-        );
+        setFeedback(`Google Sheets: ${vagas.length} vagas carregadas.`, "ok");
 
       } catch (err) {
         console.error(
@@ -1433,6 +1439,7 @@
     document
       .getElementById("btnSync")
       .addEventListener("click", sincronizar);
+
 
     document
       .getElementById("btnClearCache")
