@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -5,80 +6,338 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>Painel de Controle de Vagas — Tiago Pacheco</title>
+
   <style>
     :root {
-      --bg: #0f172a; --panel: #1e293b; --panel-2: #162032;
-      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-      --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-    .wrap { max-width: 1280px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    h1 { font-size: 1.35rem; margin: 0; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, select, input { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
-    button.ghost { background: transparent; color: var(--muted); font-size: 0.8rem; padding: 6px 10px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi .label { color: var(--muted); font-size: 0.8rem; }
-    .kpi .val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; }
-    .bar-row { margin-bottom: 8px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
-    .bar-track { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .filters input { min-width: 240px; flex: 1; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { background: var(--panel-2); color: var(--muted); position: sticky; top: 0; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border); }
-    .hist-item { border-left: 3px solid var(--accent); padding: 6px 10px; margin-bottom: 8px; background: var(--panel-2); border-radius: 0 8px 8px 0; font-size: 0.84rem; }
-    dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 18px; max-width: 560px; width: 95%; }
-    dialog::backdrop { background: rgba(0,0,0,0.65); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .form-grid .full { grid-column: 1 / -1; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
-    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .msg { font-size: 0.85rem; color: var(--ok); min-height: 20px; margin-bottom: 8px; }
-    .msg.err { color: var(--err); }
-    .msg.warn { color: var(--warn); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .kpi .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin: 0 0 10px;
+    }
+
+    .bar-row {
+      margin-bottom: 8px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filters input {
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .hist-item {
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      background: var(--panel-2);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+    }
+
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      max-width: 560px;
+      width: 95%;
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,0.65);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .msg {
+      font-size: 0.85rem;
+      color: var(--ok);
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+
+    .msg.err {
+      color: var(--err);
+    }
+
+    .msg.warn {
+      color: var(--warn);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid .full {
+        grid-column: auto;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="wrap">
+
     <header>
       <div>
         <h1>Painel de Controle de Vagas</h1>
-        <div class="sub" id="syncStatus">Aguardando sincronização com Apps Script...</div>
+        <div class="sub" id="syncStatus">
+          Aguardando sincronização com Apps Script...
+        </div>
       </div>
+
       <div class="actions">
         <button class="primary" id="btnNova">+ Nova vaga</button>
         <button id="btnSync">Sincronizar</button>
         <button id="btnExport">Exportar CSV</button>
-        <button class="ghost" id="btnClearCache" title="Limpa localStorage e recarrega do Apps Script">Limpar cache</button>
+        <button class="ghost" id="btnClearCache">
+          Limpar cache
+        </button>
       </div>
     </header>
+
     <div class="msg" id="feedback"></div>
+
     <section class="kpis" id="kpis"></section>
+
     <section class="grid-2">
-      <div class="card"><h2>Distribuição por Status</h2><div id="chartStatus"></div></div>
-      <div class="card"><h2>Radar / Alertas Recentes</h2><div id="radarList"></div></div>
+      <div class="card">
+        <h2>Distribuição por Status</h2>
+        <div id="chartStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Radar / Alertas Recentes</h2>
+        <div id="radarList"></div>
+      </div>
     </section>
+
     <section class="filters">
-      <input type="search" id="busca" placeholder="Buscar por empresa, cargo, canal ou observação..." />
+      <input
+        type="search"
+        id="busca"
+        placeholder="Buscar por empresa, cargo, canal ou observação..."
+      />
+
       <select id="filtroStatus">
         <option value="">Todos os status</option>
       </select>
+
       <select id="filtroModalidade">
         <option value="">Todas as modalidades</option>
         <option value="Remoto">Remoto</option>
@@ -87,25 +346,63 @@
         <option value="Não informado">Não informado</option>
       </select>
     </section>
+
     <section class="table-wrap">
       <table>
         <thead>
-          <tr><th>ID / Linha</th><th>Empresa / Cargo</th><th>Canal / Modalidade</th><th>Match</th><th>Status / Origem</th><th>Atualização</th><th>Ações</th></tr>
+          <tr>
+            <th>ID / Linha</th>
+            <th>Empresa / Cargo</th>
+            <th>Canal / Modalidade</th>
+            <th>Match</th>
+            <th>Status / Origem</th>
+            <th>Atualização</th>
+            <th>Ações</th>
+          </tr>
         </thead>
+
         <tbody id="tbody"></tbody>
       </table>
     </section>
-    <section class="card" style="margin-top: 16px;"><h2>Histórico de Movimentações</h2><div id="historico"></div></section>
+
+    <section class="card" style="margin-top: 16px;">
+      <h2>Histórico de Movimentações</h2>
+      <div id="historico"></div>
+    </section>
+
   </div>
+
   <dialog id="modal">
     <form method="dialog" id="formVaga">
-      <h2 id="modalTitulo" style="margin-top:0;">Editar Vaga</h2>
+
+      <h2 id="modalTitulo" style="margin-top:0;">
+        Editar Vaga
+      </h2>
+
       <div class="form-grid">
-        <label>ID <input name="id" required /></label>
-        <label>Match (%) <input name="match" type="number" min="0" max="100" /></label>
-        <label>Empresa <input name="empresa" required /></label>
-        <label>Cargo / Código <input name="cargo" required /></label>
-        <label>Modalidade
+
+        <label>
+          ID
+          <input name="id" required />
+        </label>
+
+        <label>
+          Match (%)
+          <input name="match" type="number" min="0" max="100" />
+        </label>
+
+        <label>
+          Empresa
+          <input name="empresa" required />
+        </label>
+
+        <label>
+          Cargo / Código
+          <input name="cargo" required />
+        </label>
+
+        <label>
+          Modalidade
           <select name="modalidade">
             <option value="">Não informado</option>
             <option value="Remoto">Remoto</option>
@@ -113,8 +410,14 @@
             <option value="Presencial">Presencial</option>
           </select>
         </label>
-        <label>Canal / Localização <input name="localizacao" /></label>
-        <label>Status
+
+        <label>
+          Canal / Localização
+          <input name="localizacao" />
+        </label>
+
+        <label>
+          Status
           <select name="status">
             <option value="Em análise">Em análise</option>
             <option value="Standby">Standby</option>
@@ -124,22 +427,55 @@
             <option value="Pendente">Pendente</option>
           </select>
         </label>
-        <label>Motivo da alteração <input name="motivo" placeholder="Atualização via painel web" /></label>
-        <label class="full">Link <input name="link" type="url" placeholder="https://..." /></label>
-        <label class="full">Próxima ação <input name="proximaAcao" /></label>
-        <label class="full">Observações <input name="observacoes" /></label>
+
+        <label>
+          Motivo da alteração
+          <input
+            name="motivo"
+            placeholder="Atualização via painel web"
+          />
+        </label>
+
+        <label class="full">
+          Link
+          <input name="link" type="url" placeholder="https://..." />
+        </label>
+
+        <label class="full">
+          Próxima ação
+          <input name="proximaAcao" />
+        </label>
+
+        <label class="full">
+          Observações
+          <input name="observacoes" />
+        </label>
+
       </div>
+
       <div class="dialog-actions">
         <button type="button" id="btnCancelar">Cancelar</button>
         <button type="submit" class="primary">Salvar</button>
       </div>
+
     </form>
   </dialog>
+
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyJZXwCjlwGBC3poDmbwhP6Ov-_mzEvMB7zpXQGV4Fu7irFffkeIGiD3HsooLHvdYx-/exec";
+    // =====================================================
+    // 1. CONFIGURAÇÃO DA API E ARMAZENAMENTO
+    // =====================================================
+
+    const API_URL =
+      "https://script.google.com/macros/s/AKfycbyJZXwCjlwGBC3poDmbwhP6Ov-_mzEvMB7zpXQGV4Fu7irFffkeIGiD3HsooLHvdYx-/exec";
+
     const STORAGE_KEY = "painel_vagas_tiago_v2";
     const HIST_KEY = "painel_vagas_hist_v2";
-    const LEGACY_KEYS = ["painel_vagas_tiago_v1", "painel_vagas_hist_v1"];
+
+    const LEGACY_KEYS = [
+      "painel_vagas_tiago_v1",
+      "painel_vagas_hist_v1"
+    ];
 
     const RADAR_ITEMS = [
       "CI&T [Job-33118] Senior Squad Leader — monitorar retorno",
@@ -147,253 +483,828 @@
       "Digisystem — Scrum Master (pré-entrevista)"
     ];
 
-    let vagas = [], historico = [], editIndex = -1;
+    let vagas = [];
+    let historico = [];
+    let editIndex = -1;
+
+    // =====================================================
+    // 2. FUNÇÕES AUXILIARES
+    // =====================================================
 
     function escapeAttr(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function setFeedback(text, type = "ok") {
       const el = document.getElementById("feedback");
+
       el.textContent = text;
-      el.className = "msg" + (type === "err" ? " err" : type === "warn" ? " warn" : "");
+
+      el.className =
+        "msg" +
+        (type === "err" ? " err" :
+         type === "warn" ? " warn" : "");
     }
 
     function formatDateBR(val) {
       if (!val) return "-";
+
       const s = String(val).trim();
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+        return s;
+      }
+
       const d = new Date(s);
-      if (Number.isNaN(d.getTime())) return s.slice(0, 10);
-      return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
+      if (Number.isNaN(d.getTime())) {
+        return s.slice(0, 10);
+      }
+
+      return d.toLocaleDateString("pt-BR", {
+        timeZone: "America/Sao_Paulo"
+      });
     }
 
     function formatTimeBR(val) {
       if (!val) return "";
+
       const s = String(val).trim();
-      if (/^\d{2}:\d{2}(:\d{2})?$/.test(s)) return s.slice(0, 5);
+
+      if (/^\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+        return s.slice(0, 5);
+      }
+
       const d = new Date(s);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+
+      if (Number.isNaN(d.getTime())) {
+        return "";
+      }
+
+      return d.toLocaleTimeString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
+    // =====================================================
+    // 3. NORMALIZAÇÃO DOS DADOS DA PLANILHA
+    // =====================================================
+
     function normalizarVaga(raw, i) {
-      const rowNum = Number(raw._row ?? raw.row ?? (i + 2));
-      const dataFmt = formatDateBR(raw["Data (BRT)"] ?? raw.ultimaAtualizacao);
-      const horaFmt = formatTimeBR(raw["Hora"] ?? raw.hora);
-      const modRaw = String(raw.Modalidade ?? raw.modalidade ?? "").trim();
-      const canal = String(raw["Canal / Origem"] ?? raw.localizacao ?? "").trim();
-      const matchVal = raw["Match com Perfil"] ?? raw.match ?? "";
+      const rowNum = Number(
+        raw._row ?? raw.row ?? (i + 2)
+      );
+
+      const dataFmt = formatDateBR(
+        raw["Data (BRT)"] ?? raw.ultimaAtualizacao
+      );
+
+      const horaFmt = formatTimeBR(
+        raw["Hora"] ?? raw.hora
+      );
+
+      const modRaw = String(
+        raw.Modalidade ?? raw.modalidade ?? ""
+      ).trim();
+
+      const canal = String(
+        raw["Canal / Origem"] ?? raw.localizacao ?? ""
+      ).trim();
+
+      const matchVal =
+        raw["Match com Perfil"] ?? raw.match ?? "";
+
       return {
         _row: rowNum,
-        id: String(raw.ID ?? raw.id ?? `L-${rowNum}`),
-        empresa: String(raw.Empresa ?? raw.empresa ?? "").trim(),
-        cargo: String(raw["Vaga / Código"] ?? raw.cargo ?? "").trim(),
+
+        id: String(
+          raw.ID ?? raw.id ?? `L-${rowNum}`
+        ),
+
+        empresa: String(
+          raw.Empresa ?? raw.empresa ?? ""
+        ).trim(),
+
+        cargo: String(
+          raw["Vaga / Código"] ?? raw.cargo ?? ""
+        ).trim(),
+
         modalidade: modRaw || "Não informado",
+
         localizacao: canal || "-",
-        match: matchVal === "" ? "" : Number(matchVal) || 0,
-        status: String(raw.Status ?? raw.status ?? "Pendente").trim() || "Pendente",
+
+        match: matchVal === ""
+          ? ""
+          : Number(matchVal) || 0,
+
+        status: String(
+          raw.Status ?? raw.status ?? "Pendente"
+        ).trim() || "Pendente",
+
         etapa: canal,
-        ultimaAtualizacao: dataFmt + (horaFmt ? ` ${horaFmt}` : ""),
-        link: String(raw.Link ?? raw.link ?? "").trim(),
-        proximaAcao: String(raw["Próxima Ação"] ?? raw.proximaAcao ?? "").trim(),
-        observacoes: String(raw.Observações ?? raw.observacoes ?? "").trim()
+
+        ultimaAtualizacao:
+          dataFmt + (horaFmt ? ` ${horaFmt}` : ""),
+
+        link: String(
+          raw.Link ?? raw.link ?? ""
+        ).trim(),
+
+        proximaAcao: String(
+          raw["Próxima Ação"] ??
+          raw.proximaAcao ?? ""
+        ).trim(),
+
+        observacoes: String(
+          raw.Observações ??
+          raw.observacoes ?? ""
+        ).trim()
       };
     }
 
+    // =====================================================
+    // 4. ARMAZENAMENTO LOCAL
+    // =====================================================
+
     function loadState() {
-      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-      vagas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      historico = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      LEGACY_KEYS.forEach(key => {
+        localStorage.removeItem(key);
+      });
+
+      try {
+        vagas = JSON.parse(
+          localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        historico = JSON.parse(
+          localStorage.getItem(HIST_KEY) || "[]"
+        );
+
+        if (!Array.isArray(vagas)) vagas = [];
+        if (!Array.isArray(historico)) historico = [];
+
+      } catch (err) {
+        console.error("Erro ao carregar cache local:", err);
+
+        vagas = [];
+        historico = [];
+
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(HIST_KEY);
+      }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(vagas));
-      localStorage.setItem(HIST_KEY, JSON.stringify(historico));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(vagas)
+      );
+
+      localStorage.setItem(
+        HIST_KEY,
+        JSON.stringify(historico)
+      );
     }
 
     function addHistory(id, anterior, novo, motivo) {
       historico.unshift({
-        data: new Date().toISOString().slice(0, 16).replace("T", " "),
-        id, anterior, novo, motivo
+        data: new Date()
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " "),
+
+        id,
+        anterior,
+        novo,
+        motivo
       });
+
       historico = historico.slice(0, 50);
     }
+
+    // =====================================================
+    // 5. FILTROS
+    // =====================================================
 
     function syncStatusFilterOptions() {
       const sel = document.getElementById("filtroStatus");
       const current = sel.value;
-      const statuses = [...new Set(vagas.map(v => v.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-      sel.innerHTML = `<option value="">Todos os status (${vagas.length})</option>` +
-        statuses.map(s => `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`).join("");
-      if (statuses.includes(current)) sel.value = current;
+
+      const statuses = [
+        ...new Set(
+          vagas.map(v => v.status).filter(Boolean)
+        )
+      ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      sel.innerHTML =
+        `<option value="">Todos os status (${vagas.length})</option>` +
+        statuses.map(s =>
+          `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`
+        ).join("");
+
+      if (statuses.includes(current)) {
+        sel.value = current;
+      }
     }
+
+    // =====================================================
+    // 6. RENDERIZAÇÃO DO PAINEL
+    // =====================================================
 
     function render() {
       syncStatusFilterOptions();
-      const q = document.getElementById("busca").value.toLowerCase().trim();
-      const fStatus = document.getElementById("filtroStatus").value;
-      const fMod = document.getElementById("filtroModalidade").value;
+
+      const q = document
+        .getElementById("busca")
+        .value.toLowerCase().trim();
+
+      const fStatus =
+        document.getElementById("filtroStatus").value;
+
+      const fMod =
+        document.getElementById("filtroModalidade").value;
 
       const filtradas = vagas.filter(v =>
-        (!q || [v.id, v.empresa, v.cargo, v.localizacao, v.observacoes, v.proximaAcao].join(" ").toLowerCase().includes(q)) &&
+        (
+          !q ||
+          [
+            v.id,
+            v.empresa,
+            v.cargo,
+            v.localizacao,
+            v.observacoes,
+            v.proximaAcao
+          ].join(" ").toLowerCase().includes(q)
+        ) &&
         (!fStatus || v.status === fStatus) &&
         (!fMod || v.modalidade === fMod)
       );
 
       const total = vagas.length;
-      const ativas = vagas.filter(v => v.status.toLowerCase() !== "encerrada").length;
-      const entrevistas = vagas.filter(v => /entrevista/i.test(v.status)).length;
-      const comMatch = vagas.filter(v => Number(v.match) > 0);
-      const mediaMatch = comMatch.length ? Math.round(comMatch.reduce((s, v) => s + Number(v.match), 0) / comMatch.length) : 0;
+
+      const ativas = vagas.filter(
+        v => v.status.toLowerCase() !== "encerrada"
+      ).length;
+
+      const entrevistas = vagas.filter(
+        v => /entrevista/i.test(v.status)
+      ).length;
+
+      const comMatch = vagas.filter(
+        v => Number(v.match) > 0
+      );
+
+      const mediaMatch = comMatch.length
+        ? Math.round(
+            comMatch.reduce(
+              (s, v) => s + Number(v.match), 0
+            ) / comMatch.length
+          )
+        : 0;
+
+      // Indicadores
 
       document.getElementById("kpis").innerHTML = `
-        <div class="kpi"><div class="label">Total de vagas</div><div class="val">${total}</div></div>
-        <div class="kpi"><div class="label">Ativas</div><div class="val">${ativas}</div></div>
-        <div class="kpi"><div class="label">Entrevistas</div><div class="val">${entrevistas}</div></div>
-        <div class="kpi"><div class="label">Match médio (${comMatch.length})</div><div class="val">${mediaMatch ? mediaMatch + "%" : "-"}</div></div>`;
+        <div class="kpi">
+          <div class="label">Total de vagas</div>
+          <div class="val">${total}</div>
+        </div>
+
+        <div class="kpi">
+          <div class="label">Ativas</div>
+          <div class="val">${ativas}</div>
+        </div>
+
+        <div class="kpi">
+          <div class="label">Entrevistas</div>
+          <div class="val">${entrevistas}</div>
+        </div>
+
+        <div class="kpi">
+          <div class="label">Match médio (${comMatch.length})</div>
+          <div class="val">
+            ${mediaMatch ? mediaMatch + "%" : "-"}
+          </div>
+        </div>
+      `;
+
+      // Gráfico de status
 
       const counts = {};
-      vagas.forEach(v => { counts[v.status] = (counts[v.status] || 0) + 1; });
-      document.getElementById("chartStatus").innerHTML = Object.entries(counts)
-        .sort((a, b) => b[1] - a[1])
-        .map(([k, n]) => {
-          const pct = total ? Math.round((n / total) * 100) : 0;
-          return `<div class="bar-row"><div class="bar-head"><span>${escapeAttr(k)}</span><span>${n} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
-        }).join("") || "<div class='sub'>Sem dados</div>";
 
-      document.getElementById("radarList").innerHTML = RADAR_ITEMS.map(r => `<div class="hist-item">${escapeAttr(r)}</div>`).join("");
+      vagas.forEach(v => {
+        counts[v.status] = (counts[v.status] || 0) + 1;
+      });
 
-      document.getElementById("tbody").innerHTML = filtradas.map(v => {
-        const idx = vagas.indexOf(v);
-        const safeLink = /^https?:\/\//i.test(v.link) ? escapeAttr(v.link) : "";
-        const linkHtml = safeLink ? `<br/><a href="${safeLink}" target="_blank" rel="noopener">Abrir vaga</a>` : "";
-        return `<tr>
-          <td><strong>${escapeAttr(v.id)}</strong><br/><span class="sub">Linha ${v._row}</span></td>
-          <td><strong>${escapeAttr(v.empresa || "-")}</strong><br/><span class="sub">${escapeAttr(v.cargo || "-")}</span>${linkHtml}</td>
-          <td>${escapeAttr(v.localizacao || "-")}<br/><span class="sub">${escapeAttr(v.modalidade)}</span></td>
-          <td>${v.match !== "" && Number(v.match) > 0 ? v.match + "%" : "-"}</td>
-          <td><span class="pill">${escapeAttr(v.status)}</span>${v.proximaAcao ? `<br/><span class="sub">${escapeAttr(v.proximaAcao)}</span>` : ""}</td>
-          <td>${escapeAttr(v.ultimaAtualizacao || "-")}</td>
-          <td><button onclick="abrirModal(${idx})">Editar</button></td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="7" class="sub">Nenhuma vaga encontrada. Clique em Sincronizar para carregar da planilha.</td></tr>`;
+      document.getElementById("chartStatus").innerHTML =
+        Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, n]) => {
+            const pct = total
+              ? Math.round((n / total) * 100)
+              : 0;
 
-      document.getElementById("historico").innerHTML = historico.map(h =>
-        `<div class="hist-item"><strong>${escapeAttr(h.data)}</strong> · ${escapeAttr(h.id)}: ${escapeAttr(h.anterior)} → <strong>${escapeAttr(h.novo)}</strong> (${escapeAttr(h.motivo)})</div>`
-      ).join("") || "<div class='sub'>Nenhuma alteração registrada nesta sessão.</div>";
+            return `
+              <div class="bar-row">
+                <div class="bar-head">
+                  <span>${escapeAttr(k)}</span>
+                  <span>${n} (${pct}%)</span>
+                </div>
+
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("") ||
+          "<div class='sub'>Sem dados</div>";
+
+      // Radar
+
+      document.getElementById("radarList").innerHTML =
+        RADAR_ITEMS.map(r =>
+          `<div class="hist-item">${escapeAttr(r)}</div>`
+        ).join("");
+
+      // Tabela de vagas
+
+      document.getElementById("tbody").innerHTML =
+        filtradas.map(v => {
+          const idx = vagas.indexOf(v);
+
+          const safeLink =
+            /^https?:\/\//i.test(v.link)
+              ? escapeAttr(v.link)
+              : "";
+
+          const linkHtml = safeLink
+            ? `<br/><a href="${safeLink}" target="_blank" rel="noopener">Abrir vaga</a>`
+            : "";
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeAttr(v.id)}</strong>
+                <br/>
+                <span class="sub">Linha ${v._row}</span>
+              </td>
+
+              <td>
+                <strong>${escapeAttr(v.empresa || "-")}</strong>
+                <br/>
+                <span class="sub">${escapeAttr(v.cargo || "-")}</span>
+                ${linkHtml}
+              </td>
+
+              <td>
+                ${escapeAttr(v.localizacao || "-")}
+                <br/>
+                <span class="sub">${escapeAttr(v.modalidade)}</span>
+              </td>
+
+              <td>
+                ${v.match !== "" && Number(v.match) > 0
+                  ? v.match + "%"
+                  : "-"}
+              </td>
+
+              <td>
+                <span class="pill">${escapeAttr(v.status)}</span>
+                ${v.proximaAcao
+                  ? `<br/><span class="sub">${escapeAttr(v.proximaAcao)}</span>`
+                  : ""}
+              </td>
+
+              <td>${escapeAttr(v.ultimaAtualizacao || "-")}</td>
+
+              <td>
+                <button onclick="abrirModal(${idx})">
+                  Editar
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("") ||
+        `
+          <tr>
+            <td colspan="7" class="sub">
+              Nenhuma vaga encontrada. Clique em Sincronizar para carregar da planilha.
+            </td>
+          </tr>
+        `;
+
+      // Histórico
+
+      document.getElementById("historico").innerHTML =
+        historico.map(h => `
+          <div class="hist-item">
+            <strong>${escapeAttr(h.data)}</strong>
+            · ${escapeAttr(h.id)}:
+            ${escapeAttr(h.anterior)}
+            →
+            <strong>${escapeAttr(h.novo)}</strong>
+            (${escapeAttr(h.motivo)})
+          </div>
+        `).join("") ||
+        "<div class='sub'>Nenhuma alteração registrada nesta sessão.</div>";
     }
+
+    // =====================================================
+    // 7. MODAL DE EDIÇÃO
+    // =====================================================
 
     window.abrirModal = function(idx) {
       editIndex = idx;
+
       const form = document.getElementById("formVaga");
-      const v = idx >= 0 ? vagas[idx] : {
-        id: `NOVA-${vagas.length + 1}`, empresa: "", cargo: "", modalidade: "Remoto",
-        localizacao: "", match: "", status: "Em análise", link: "", proximaAcao: "", observacoes: "", motivo: ""
-      };
-      document.getElementById("modalTitulo").textContent = idx >= 0 ? `Editar ${v.empresa || v.id} (Linha ${v._row})` : "Nova vaga";
-      Object.entries(v).forEach(([k, val]) => { if (form.elements[k]) form.elements[k].value = val ?? ""; });
-      if (form.elements.motivo) form.elements.motivo.value = "";
+
+      const v = idx >= 0
+        ? vagas[idx]
+        : {
+            id: `NOVA-${vagas.length + 1}`,
+            empresa: "",
+            cargo: "",
+            modalidade: "Remoto",
+            localizacao: "",
+            match: "",
+            status: "Em análise",
+            link: "",
+            proximaAcao: "",
+            observacoes: "",
+            motivo: ""
+          };
+
+      document.getElementById("modalTitulo").textContent =
+        idx >= 0
+          ? `Editar ${v.empresa || v.id} (Linha ${v._row})`
+          : "Nova vaga";
+
+      Object.entries(v).forEach(([k, val]) => {
+        if (form.elements[k]) {
+          form.elements[k].value = val ?? "";
+        }
+      });
+
+      if (form.elements.motivo) {
+        form.elements.motivo.value = "";
+      }
+
       document.getElementById("modal").showModal();
     };
 
+    // =====================================================
+    // 8. INTEGRAÇÃO POST COM GOOGLE APPS SCRIPT
+    // =====================================================
+
     async function postApi(payload) {
-      if (!API_URL) return;
+      if (!API_URL) {
+        throw new Error("API_URL não configurada.");
+      }
+
       const res = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json().catch(() => ({}));
-      if (json && json.ok === false) throw new Error(json.error || "Erro no Apps Script");
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const texto = await res.text();
+
+      let json;
+
+      try {
+        json = JSON.parse(texto);
+      } catch {
+        throw new Error("Resposta inválida do Apps Script no POST.");
+      }
+
+      if (json && json.ok === false) {
+        throw new Error(
+          json.error || "Erro no Apps Script"
+        );
+      }
+
       return json;
     }
 
-    document.getElementById("formVaga").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target).entries());
-      const matchNum = data.match === "" ? "" : (Number(data.match) || 0);
-      const motivo = (data.motivo || "").trim() || "Atualização via painel web";
-      const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    // =====================================================
+    // 9. SALVAMENTO DE ALTERAÇÕES
+    // =====================================================
 
-      if (editIndex >= 0) {
-        const prev = vagas[editIndex];
-        vagas[editIndex] = { ...prev, ...data, match: matchNum, ultimaAtualizacao: hoje };
-        addHistory(data.id || prev.id, prev.status, data.status, motivo);
-        saveState(); render(); document.getElementById("modal").close();
+    document
+      .getElementById("formVaga")
+      .addEventListener("submit", async (e) => {
 
-        try {
-          await postApi({
-            row: prev._row,
-            status: data.status,
-            observacoes: data.observacoes,
-            proximaAcao: data.proximaAcao,
-            match: matchNum === "" ? undefined : matchNum,
-            modalidade: data.modalidade,
+        e.preventDefault();
+
+        const data = Object.fromEntries(
+          new FormData(e.target).entries()
+        );
+
+        const matchNum = data.match === ""
+          ? ""
+          : (Number(data.match) || 0);
+
+        const motivo =
+          (data.motivo || "").trim() ||
+          "Atualização via painel web";
+
+        const hoje = new Date().toLocaleDateString(
+          "pt-BR",
+          { timeZone: "America/Sao_Paulo" }
+        );
+
+        if (editIndex >= 0) {
+          const prev = vagas[editIndex];
+
+          vagas[editIndex] = {
+            ...prev,
+            ...data,
+            match: matchNum,
+            ultimaAtualizacao: hoje
+          };
+
+          addHistory(
+            data.id || prev.id,
+            prev.status,
+            data.status,
             motivo
-          });
-          setFeedback(`Linha ${prev._row} salva e enviada ao Apps Script (e aba Historico).`, "ok");
-        } catch (err) {
-          setFeedback(`Salvo localmente (falha no POST: ${err.message}).`, "warn");
+          );
+
+          saveState();
+          render();
+
+          document.getElementById("modal").close();
+
+          try {
+            await postApi({
+              row: prev._row,
+              status: data.status,
+              observacoes: data.observacoes,
+              proximaAcao: data.proximaAcao,
+              match: matchNum === ""
+                ? undefined
+                : matchNum,
+              modalidade: data.modalidade,
+              motivo
+            });
+
+            setFeedback(
+              `Linha ${prev._row} salva e enviada ao Apps Script (e aba Historico).`,
+              "ok"
+            );
+
+          } catch (err) {
+            console.error("Erro ao salvar no Apps Script:", err);
+
+            setFeedback(
+              `Salvo localmente (falha no POST: ${err.message}).`,
+              "warn"
+            );
+          }
+
+        } else {
+          const nova = {
+            ...data,
+            _row: null,
+            match: matchNum,
+            ultimaAtualizacao: hoje
+          };
+
+          vagas.unshift(nova);
+
+          addHistory(
+            data.id,
+            "Novo",
+            data.status,
+            motivo
+          );
+
+          saveState();
+          render();
+
+          document.getElementById("modal").close();
+
+          setFeedback(
+            "Nova vaga adicionada localmente. O doPost atual exige uma linha existente na planilha.",
+            "warn"
+          );
         }
-      } else {
-        const nova = { ...data, _row: null, match: matchNum, ultimaAtualizacao: hoje };
-        vagas.unshift(nova);
-        addHistory(data.id, "Novo", data.status, motivo);
-        saveState(); render(); document.getElementById("modal").close();
-        setFeedback("Nova vaga adicionada localmente (seu doPost atual exige linha existente na planilha).", "warn");
-      }
-    });
+      });
+
+    // =====================================================
+    // 10. SINCRONIZAÇÃO GET COM GOOGLE APPS SCRIPT
+    // =====================================================
 
     async function sincronizar() {
-      if (!API_URL) { setFeedback("Defina API_URL no index.html.", "err"); return; }
-      setFeedback("Sincronizando com Google Sheets...", "warn");
+      if (!API_URL) {
+        setFeedback(
+          "Defina API_URL no index.html.",
+          "err"
+        );
+        return;
+      }
+
+      setFeedback(
+        "Sincronizando com Google Sheets...",
+        "warn"
+      );
+
       try {
-        const res = await fetch(`${API_URL}?t=${Date.now()}`);
-        const json = await res.json();
-        const lista = Array.isArray(json) ? json : (Array.isArray(json.vagas) ? json.vagas : null);
-        if (!lista) {
-          setFeedback("Formato inesperado no retorno do Apps Script.", "err");
-          return;
+        const url = `${API_URL}?t=${Date.now()}`;
+
+        const res = await fetch(url, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        });
+
+        if (!res.ok) {
+          throw new Error(
+            `HTTP ${res.status} ${res.statusText}`.trim()
+          );
         }
-        vagas = lista.map(normalizarVaga);
+
+        const texto = await res.text();
+
+        let json;
+
+        try {
+          json = JSON.parse(texto);
+        } catch (parseError) {
+          console.error(
+            "Resposta não JSON do Apps Script:",
+            texto
+          );
+
+          throw new Error(
+            "O Apps Script não retornou JSON válido. Verifique a implantação e as permissões."
+          );
+        }
+
+        if (json && json.ok === false) {
+          throw new Error(
+            `Apps Script (${json.where || "erro"}): ${json.error || "Erro desconhecido"}`
+          );
+        }
+
+        const lista = Array.isArray(json)
+          ? json
+          : Array.isArray(json.vagas)
+            ? json.vagas
+            : null;
+
+        if (!lista) {
+          console.error(
+            "Formato recebido do Apps Script:",
+            json
+          );
+
+          throw new Error(
+            "Formato inesperado. Esperado um array ou um objeto com a propriedade vagas."
+          );
+        }
+
+        vagas = lista.map(
+          (item, index) => normalizarVaga(item, index)
+        );
+
         saveState();
         render();
-        document.getElementById("syncStatus").textContent = `Sincronizado · ${vagas.length} vagas (${new Date().toLocaleTimeString("pt-BR")})`;
-        setFeedback(`Sincronizado com sucesso: ${vagas.length} vagas carregadas.`, "ok");
+
+        document.getElementById("syncStatus").textContent =
+          `Sincronizado · ${vagas.length} vagas (${new Date().toLocaleTimeString("pt-BR")})`;
+
+        setFeedback(
+          `Sincronização concluída: ${vagas.length} vagas carregadas.`,
+          "ok"
+        );
+
       } catch (err) {
-        setFeedback(`Erro ao sincronizar: ${err.message}`, "err");
+        console.error(
+          "Erro na sincronização com Apps Script:",
+          err
+        );
+
+        setFeedback(
+          `Erro ao sincronizar: ${err.message}`,
+          "err"
+        );
       }
     }
 
-    document.getElementById("btnNova").addEventListener("click", () => abrirModal(-1));
-    document.getElementById("btnCancelar").addEventListener("click", () => document.getElementById("modal").close());
-    document.getElementById("busca").addEventListener("input", render);
-    document.getElementById("filtroStatus").addEventListener("change", render);
-    document.getElementById("filtroModalidade").addEventListener("change", render);
-    document.getElementById("btnSync").addEventListener("click", sincronizar);
-    document.getElementById("btnClearCache").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(HIST_KEY);
-      vagas = [];
-      render();
-      sincronizar();
-    });
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const headers = ["_row","id","empresa","cargo","modalidade","localizacao","match","status","ultimaAtualizacao","link","proximaAcao","observacoes"];
-      const lines = [headers.join(";"), ...vagas.map(v => headers.map(h => `"${String(v[h] ?? "").replace(/"/g, '""')}"`).join(";"))];
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "controle_vagas_tiago_pacheco.csv"; a.click();
-    });
+    // =====================================================
+    // 11. EVENTOS DOS BOTÕES E FILTROS
+    // =====================================================
+
+    document
+      .getElementById("btnNova")
+      .addEventListener("click", () => abrirModal(-1));
+
+    document
+      .getElementById("btnCancelar")
+      .addEventListener("click", () => {
+        document.getElementById("modal").close();
+      });
+
+    document
+      .getElementById("busca")
+      .addEventListener("input", render);
+
+    document
+      .getElementById("filtroStatus")
+      .addEventListener("change", render);
+
+    document
+      .getElementById("filtroModalidade")
+      .addEventListener("change", render);
+
+    document
+      .getElementById("btnSync")
+      .addEventListener("click", sincronizar);
+
+    document
+      .getElementById("btnClearCache")
+      .addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(HIST_KEY);
+
+        vagas = [];
+        historico = [];
+
+        render();
+        sincronizar();
+      });
+
+    // =====================================================
+    // 12. EXPORTAÇÃO CSV
+    // =====================================================
+
+    document
+      .getElementById("btnExport")
+      .addEventListener("click", () => {
+
+        const headers = [
+          "_row",
+          "id",
+          "empresa",
+          "cargo",
+          "modalidade",
+          "localizacao",
+          "match",
+          "status",
+          "ultimaAtualizacao",
+          "link",
+          "proximaAcao",
+          "observacoes"
+        ];
+
+        const lines = [
+          headers.join(";"),
+
+          ...vagas.map(v =>
+            headers.map(h =>
+              `"${String(v[h] ?? "").replace(/"/g, '""')}"`
+            ).join(";")
+          )
+        ];
+
+        const blob = new Blob(
+          ["\uFEFF" + lines.join("\n")],
+          { type: "text/csv;charset=utf-8;" }
+        );
+
+        const a = document.createElement("a");
+
+        a.href = URL.createObjectURL(blob);
+        a.download = "controle_vagas_tiago_pacheco.csv";
+
+        a.click();
+
+        URL.revokeObjectURL(a.href);
+      });
+
+    // =====================================================
+    // 13. INICIALIZAÇÃO DO PAINEL
+    // =====================================================
 
     loadState();
     render();
     sincronizar();
+
   </script>
 </body>
 </html>
