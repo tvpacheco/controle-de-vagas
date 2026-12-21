@@ -8,18 +8,20 @@
     :root {
       --bg: #0f172a; --panel: #1e293b; --panel-2: #162032;
       --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-      --accent: #38bdf8; --ok: #22c55e;
+      --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
     .wrap { max-width: 1280px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
     h1 { font-size: 1.35rem; margin: 0; }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button, select, input { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
     button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
     button.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    button.ghost { background: transparent; color: var(--muted); font-size: 0.8rem; padding: 6px 10px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi .label { color: var(--muted); font-size: 0.8rem; }
@@ -45,6 +47,10 @@
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .msg { font-size: 0.85rem; color: var(--ok); min-height: 20px; margin-bottom: 8px; }
+    .msg.err { color: var(--err); }
+    .msg.warn { color: var(--warn); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -52,12 +58,13 @@
     <header>
       <div>
         <h1>Painel de Controle de Vagas</h1>
-        <div class="sub" id="syncStatus">Modo local (localStorage) — configure API_URL para sincronizar com Apps Script</div>
+        <div class="sub" id="syncStatus">Aguardando sincronização com Apps Script...</div>
       </div>
       <div class="actions">
         <button class="primary" id="btnNova">+ Nova vaga</button>
         <button id="btnSync">Sincronizar</button>
         <button id="btnExport">Exportar CSV</button>
+        <button class="ghost" id="btnClearCache" title="Limpa localStorage e recarrega do Apps Script">Limpar cache</button>
       </div>
     </header>
     <div class="msg" id="feedback"></div>
@@ -67,26 +74,22 @@
       <div class="card"><h2>Radar / Alertas Recentes</h2><div id="radarList"></div></div>
     </section>
     <section class="filters">
-      <input type="search" id="busca" placeholder="Buscar por empresa, cargo, etapa ou observação..." />
+      <input type="search" id="busca" placeholder="Buscar por empresa, cargo, canal ou observação..." />
       <select id="filtroStatus">
         <option value="">Todos os status</option>
-        <option value="Em andamento">Em andamento</option>
-        <option value="Candidatura enviada">Candidatura enviada</option>
-        <option value="Entrevista">Entrevista</option>
-        <option value="Encerrada">Encerrada</option>
-        <option value="Pendente">Pendente</option>
       </select>
       <select id="filtroModalidade">
         <option value="">Todas as modalidades</option>
         <option value="Remoto">Remoto</option>
         <option value="Híbrido">Híbrido</option>
         <option value="Presencial">Presencial</option>
+        <option value="Não informado">Não informado</option>
       </select>
     </section>
     <section class="table-wrap">
       <table>
         <thead>
-          <tr><th>ID</th><th>Empresa / Cargo</th><th>Modalidade / Local</th><th>Match</th><th>Status / Etapa</th><th>Atualização</th><th>Ações</th></tr>
+          <tr><th>ID / Linha</th><th>Empresa / Cargo</th><th>Canal / Modalidade</th><th>Match</th><th>Status / Origem</th><th>Atualização</th><th>Ações</th></tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -100,12 +103,28 @@
         <label>ID <input name="id" required /></label>
         <label>Match (%) <input name="match" type="number" min="0" max="100" /></label>
         <label>Empresa <input name="empresa" required /></label>
-        <label>Cargo <input name="cargo" required /></label>
-        <label>Modalidade <select name="modalidade"><option value="Remoto">Remoto</option><option value="Híbrido">Híbrido</option><option value="Presencial">Presencial</option></select></label>
-        <label>Localização <input name="localizacao" /></label>
-        <label>Status <select name="status"><option value="Pendente">Pendente</option><option value="Candidatura enviada">Candidatura enviada</option><option value="Em andamento">Em andamento</option><option value="Entrevista">Entrevista</option><option value="Encerrada">Encerrada</option></select></label>
-        <label>Etapa <input name="etapa" /></label>
-        <label class="full">Link <input name="link" type="url" /></label>
+        <label>Cargo / Código <input name="cargo" required /></label>
+        <label>Modalidade
+          <select name="modalidade">
+            <option value="">Não informado</option>
+            <option value="Remoto">Remoto</option>
+            <option value="Híbrido">Híbrido</option>
+            <option value="Presencial">Presencial</option>
+          </select>
+        </label>
+        <label>Canal / Localização <input name="localizacao" /></label>
+        <label>Status
+          <select name="status">
+            <option value="Em análise">Em análise</option>
+            <option value="Standby">Standby</option>
+            <option value="Ação pendente">Ação pendente</option>
+            <option value="Entrevista">Entrevista</option>
+            <option value="Encerrada">Encerrada</option>
+            <option value="Pendente">Pendente</option>
+          </select>
+        </label>
+        <label>Motivo da alteração <input name="motivo" placeholder="Atualização via painel web" /></label>
+        <label class="full">Link <input name="link" type="url" placeholder="https://..." /></label>
         <label class="full">Próxima ação <input name="proximaAcao" /></label>
         <label class="full">Observações <input name="observacoes" /></label>
       </div>
@@ -117,110 +136,254 @@
   </dialog>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyJZXwCjlwGBC3poDmbwhP6Ov-_mzEvMB7zpXQGV4Fu7irFffkeIGiD3HsooLHvdYx-/exec";
-    const STORAGE_KEY = "painel_vagas_tiago_v1";
-    const HIST_KEY = "painel_vagas_hist_v1";
-    const SEED_VAGAS = [
-      { id: "V-001", empresa: "MJV", cargo: "Gerente de Projetos Ágil", modalidade: "Remoto", localizacao: "Brasil", match: 85, status: "Candidatura enviada", etapa: "Inscrito", ultimaAtualizacao: "2026-12-21", link: "", proximaAcao: "Acompanhar retorno", observacoes: "Registrado em 21/12/2026" },
-      { id: "V-002", empresa: "TOTVS", cargo: "[Dados] Especialista em Performance e Indicadores", modalidade: "Remoto", localizacao: "Brasil", match: 88, status: "Candidatura enviada", etapa: "Inscrito", ultimaAtualizacao: "2026-12-21", link: "", proximaAcao: "Acompanhar retorno", observacoes: "Registrado em 21/12/2026" },
-      { id: "V-003", empresa: "DigAI / CI&T", cargo: "Scrum Master (Job-32940)", modalidade: "Remoto", localizacao: "Brasil", match: 86, status: "Em andamento", etapa: "Áudio aprovado", ultimaAtualizacao: "2026-12-18", link: "", proximaAcao: "Verificar próxima etapa", observacoes: "Etapa de áudio aprovada" }
-    ];
-    const SEED_RADAR = [
+    const STORAGE_KEY = "painel_vagas_tiago_v2";
+    const HIST_KEY = "painel_vagas_hist_v2";
+    const LEGACY_KEYS = ["painel_vagas_tiago_v1", "painel_vagas_hist_v1"];
+
+    const RADAR_ITEMS = [
       "CI&T [Job-33118] Senior Squad Leader — monitorar retorno",
       "NAVA — Scrum Master Sênior (entrevista digital por IA)",
       "Digisystem — Scrum Master (pré-entrevista)"
     ];
+
     let vagas = [], historico = [], editIndex = -1;
+
+    function setFeedback(text, type = "ok") {
+      const el = document.getElementById("feedback");
+      el.textContent = text;
+      el.className = "msg" + (type === "err" ? " err" : type === "warn" ? " warn" : "");
+    }
+
+    function formatDateBR(val) {
+      if (!val) return "-";
+      const s = String(val).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+      return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    }
+
+    function formatTimeBR(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{2}:\d{2}(:\d{2})?$/.test(s)) return s.slice(0, 5);
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function normalizarVaga(raw, i) {
+      const rowNum = Number(raw._row ?? raw.row ?? (i + 2));
+      const dataFmt = formatDateBR(raw["Data (BRT)"] ?? raw.ultimaAtualizacao);
+      const horaFmt = formatTimeBR(raw["Hora"] ?? raw.hora);
+      const modRaw = String(raw.Modalidade ?? raw.modalidade ?? "").trim();
+      const canal = String(raw["Canal / Origem"] ?? raw.localizacao ?? "").trim();
+      const matchVal = raw["Match com Perfil"] ?? raw.match ?? "";
+      return {
+        _row: rowNum,
+        id: String(raw.ID ?? raw.id ?? `L-${rowNum}`),
+        empresa: String(raw.Empresa ?? raw.empresa ?? "").trim(),
+        cargo: String(raw["Vaga / Código"] ?? raw.cargo ?? "").trim(),
+        modalidade: modRaw || "Não informado",
+        localizacao: canal || "-",
+        match: matchVal === "" ? "" : Number(matchVal) || 0,
+        status: String(raw.Status ?? raw.status ?? "Pendente").trim() || "Pendente",
+        etapa: canal,
+        ultimaAtualizacao: dataFmt + (horaFmt ? ` ${horaFmt}` : ""),
+        link: String(raw.Link ?? raw.link ?? "").trim(),
+        proximaAcao: String(raw["Próxima Ação"] ?? raw.proximaAcao ?? "").trim(),
+        observacoes: String(raw.Observações ?? raw.observacoes ?? "").trim()
+      };
+    }
+
     function loadState() {
-      vagas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [...SEED_VAGAS];
+      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+      vagas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       historico = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
     }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(vagas));
       localStorage.setItem(HIST_KEY, JSON.stringify(historico));
     }
+
     function addHistory(id, anterior, novo, motivo) {
-      historico.unshift({ data: new Date().toISOString().slice(0, 16).replace("T", " "), id, anterior, novo, motivo });
+      historico.unshift({
+        data: new Date().toISOString().slice(0, 16).replace("T", " "),
+        id, anterior, novo, motivo
+      });
       historico = historico.slice(0, 50);
     }
+
+    function syncStatusFilterOptions() {
+      const sel = document.getElementById("filtroStatus");
+      const current = sel.value;
+      const statuses = [...new Set(vagas.map(v => v.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      sel.innerHTML = `<option value="">Todos os status (${vagas.length})</option>` +
+        statuses.map(s => `<option value="${s.replace(/"/g, """)}">${s}</option>`).join("");
+      if (statuses.includes(current)) sel.value = current;
+    }
+
     function render() {
+      syncStatusFilterOptions();
       const q = document.getElementById("busca").value.toLowerCase().trim();
       const fStatus = document.getElementById("filtroStatus").value;
       const fMod = document.getElementById("filtroModalidade").value;
-      const filtradas = vagas.filter(v => (!q || [v.id, v.empresa, v.cargo, v.etapa, v.observacoes].join(" ").toLowerCase().includes(q)) && (!fStatus || v.status === fStatus) && (!fMod || v.modalidade === fMod));
+
+      const filtradas = vagas.filter(v =>
+        (!q || [v.id, v.empresa, v.cargo, v.localizacao, v.observacoes, v.proximaAcao].join(" ").toLowerCase().includes(q)) &&
+        (!fStatus || v.status === fStatus) &&
+        (!fMod || v.modalidade === fMod)
+      );
+
       const total = vagas.length;
-      const ativas = vagas.filter(v => v.status !== "Encerrada").length;
-      const entrevistas = vagas.filter(v => v.status === "Entrevista").length;
-      const mediaMatch = total ? Math.round(vagas.reduce((s, v) => s + (Number(v.match) || 0), 0) / total) : 0;
+      const ativas = vagas.filter(v => v.status.toLowerCase() !== "encerrada").length;
+      const entrevistas = vagas.filter(v => /entrevista/i.test(v.status)).length;
+      const comMatch = vagas.filter(v => Number(v.match) > 0);
+      const mediaMatch = comMatch.length ? Math.round(comMatch.reduce((s, v) => s + Number(v.match), 0) / comMatch.length) : 0;
+
       document.getElementById("kpis").innerHTML = `
         <div class="kpi"><div class="label">Total de vagas</div><div class="val">${total}</div></div>
         <div class="kpi"><div class="label">Ativas</div><div class="val">${ativas}</div></div>
         <div class="kpi"><div class="label">Entrevistas</div><div class="val">${entrevistas}</div></div>
-        <div class="kpi"><div class="label">Match médio</div><div class="val">${mediaMatch}%</div></div>`;
+        <div class="kpi"><div class="label">Match médio (${comMatch.length})</div><div class="val">${mediaMatch ? mediaMatch + "%" : "-"}</div></div>`;
+
       const counts = {};
       vagas.forEach(v => { counts[v.status] = (counts[v.status] || 0) + 1; });
-      document.getElementById("chartStatus").innerHTML = Object.entries(counts).map(([k, n]) => {
-        const pct = total ? Math.round((n / total) * 100) : 0;
-        return `<div class="bar-row"><div class="bar-head"><span>${k}</span><span>${n} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
-      }).join("") || "<div class='sub'>Sem dados</div>";
-      document.getElementById("radarList").innerHTML = SEED_RADAR.map(r => `<div class="hist-item">${r}</div>`).join("");
+      document.getElementById("chartStatus").innerHTML = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => {
+          const pct = total ? Math.round((n / total) * 100) : 0;
+          return `<div class="bar-row"><div class="bar-head"><span>${k}</span><span>${n} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+        }).join("") || "<div class='sub'>Sem dados</div>";
+
+      document.getElementById("radarList").innerHTML = RADAR_ITEMS.map(r => `<div class="hist-item">${r}</div>`).join("");
+
       document.getElementById("tbody").innerHTML = filtradas.map(v => {
         const idx = vagas.indexOf(v);
-        return `<tr><td><strong>${v.id}</strong></td><td><strong>${v.empresa}</strong><br/><span class="sub">${v.cargo}</span></td><td>${v.modalidade}<br/><span class="sub">${v.localizacao || "-"}</span></td><td>${v.match ? v.match + "%" : "-"}</td><td><span class="pill">${v.status}</span><br/><span class="sub">${v.etapa || "-"}</span></td><td>${v.ultimaAtualizacao || "-"}</td><td><button onclick="abrirModal(${idx})">Editar</button></td></tr>`;
-      }).join("") || `<tr><td colspan="7" class="sub">Nenhuma vaga encontrada.</td></tr>`;
-      document.getElementById("historico").innerHTML = historico.map(h => `<div class="hist-item"><strong>${h.data}</strong> · ${h.id}: ${h.anterior} → <strong>${h.novo}</strong> (${h.motivo})</div>`).join("") || "<div class='sub'>Nenhuma alteração registrada nesta sessão.</div>";
+        const linkHtml = v.link ? `<br/><a href="${v.link}" target="_blank" rel="noopener">Abrir vaga</a>` : "";
+        return `<tr>
+          <td><strong>${v.id}</strong><br/><span class="sub">Linha ${v._row}</span></td>
+          <td><strong>${v.empresa || "-"}</strong><br/><span class="sub">${v.cargo || "-"}</span>${linkHtml}</td>
+          <td>${v.localizacao || "-"}<br/><span class="sub">${v.modalidade}</span></td>
+          <td>${v.match !== "" && Number(v.match) > 0 ? v.match + "%" : "-"}</td>
+          <td><span class="pill">${v.status}</span>${v.proximaAcao ? `<br/><span class="sub">${v.proximaAcao}</span>` : ""}</td>
+          <td>${v.ultimaAtualizacao || "-"}</td>
+          <td><button onclick="abrirModal(${idx})">Editar</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7" class="sub">Nenhuma vaga encontrada. Clique em Sincronizar para carregar da planilha.</td></tr>`;
+
+      document.getElementById("historico").innerHTML = historico.map(h =>
+        `<div class="hist-item"><strong>${h.data}</strong> · ${h.id}: ${h.anterior} → <strong>${h.novo}</strong> (${h.motivo})</div>`
+      ).join("") || "<div class='sub'>Nenhuma alteração registrada nesta sessão.</div>";
     }
+
     window.abrirModal = function(idx) {
       editIndex = idx;
       const form = document.getElementById("formVaga");
-      const v = idx >= 0 ? vagas[idx] : { id: `V-${String(vagas.length + 1).padStart(3, "0")}`, empresa: "", cargo: "", modalidade: "Remoto", localizacao: "Brasil", match: 80, status: "Pendente", etapa: "", link: "", proximaAcao: "", observacoes: "" };
-      document.getElementById("modalTitulo").textContent = idx >= 0 ? `Editar ${v.id}` : "Nova vaga";
+      const v = idx >= 0 ? vagas[idx] : {
+        id: `NOVA-${vagas.length + 1}`, empresa: "", cargo: "", modalidade: "Remoto",
+        localizacao: "", match: "", status: "Em análise", link: "", proximaAcao: "", observacoes: "", motivo: ""
+      };
+      document.getElementById("modalTitulo").textContent = idx >= 0 ? `Editar ${v.empresa || v.id} (Linha ${v._row})` : "Nova vaga";
       Object.entries(v).forEach(([k, val]) => { if (form.elements[k]) form.elements[k].value = val ?? ""; });
+      if (form.elements.motivo) form.elements.motivo.value = "";
       document.getElementById("modal").showModal();
     };
+
     async function postApi(payload) {
       if (!API_URL) return;
-      const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json().catch(() => ({}));
+      if (json && json.ok === false) throw new Error(json.error || "Erro no Apps Script");
+      return json;
     }
+
     document.getElementById("formVaga").addEventListener("submit", async (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target).entries());
-      data.match = Number(data.match) || 0;
-      data.ultimaAtualizacao = new Date().toISOString().slice(0, 10);
+      const matchNum = data.match === "" ? "" : (Number(data.match) || 0);
+      const motivo = (data.motivo || "").trim() || "Atualização via painel web";
+      const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
       if (editIndex >= 0) {
         const prev = vagas[editIndex];
-        vagas[editIndex] = { ...prev, ...data };
-        addHistory(data.id, prev.status, data.status, "Edição via painel");
+        vagas[editIndex] = { ...prev, ...data, match: matchNum, ultimaAtualizacao: hoje };
+        addHistory(data.id || prev.id, prev.status, data.status, motivo);
+        saveState(); render(); document.getElementById("modal").close();
+
+        try {
+          await postApi({
+            row: prev._row,
+            status: data.status,
+            observacoes: data.observacoes,
+            proximaAcao: data.proximaAcao,
+            match: matchNum === "" ? undefined : matchNum,
+            modalidade: data.modalidade,
+            motivo
+          });
+          setFeedback(`Linha ${prev._row} salva e enviada ao Apps Script (e aba Historico).`, "ok");
+        } catch (err) {
+          setFeedback(`Salvo localmente (falha no POST: ${err.message}).`, "warn");
+        }
       } else {
-        vagas.unshift(data);
-        addHistory(data.id, "Novo", data.status, "Cadastro via painel");
+        const nova = { ...data, _row: null, match: matchNum, ultimaAtualizacao: hoje };
+        vagas.unshift(nova);
+        addHistory(data.id, "Novo", data.status, motivo);
+        saveState(); render(); document.getElementById("modal").close();
+        setFeedback("Nova vaga adicionada localmente (seu doPost atual exige linha existente na planilha).", "warn");
       }
-      saveState(); render(); document.getElementById("modal").close();
-      try { await postApi({ action: "upsert", vaga: data }); document.getElementById("feedback").textContent = "Salvo localmente e enviado ao Apps Script."; }
-      catch (err) { document.getElementById("feedback").textContent = `Salvo localmente (falha no POST: ${err.message}).`; }
     });
+
+    async function sincronizar() {
+      if (!API_URL) { setFeedback("Defina API_URL no index.html.", "err"); return; }
+      setFeedback("Sincronizando com Google Sheets...", "warn");
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`);
+        const json = await res.json();
+        const lista = Array.isArray(json) ? json : (Array.isArray(json.vagas) ? json.vagas : null);
+        if (!lista) {
+          setFeedback("Formato inesperado no retorno do Apps Script.", "err");
+          return;
+        }
+        vagas = lista.map(normalizarVaga);
+        saveState();
+        render();
+        document.getElementById("syncStatus").textContent = `Sincronizado · ${vagas.length} vagas (${new Date().toLocaleTimeString("pt-BR")})`;
+        setFeedback(`Sincronizado com sucesso: ${vagas.length} vagas carregadas.`, "ok");
+      } catch (err) {
+        setFeedback(`Erro ao sincronizar: ${err.message}`, "err");
+      }
+    }
+
     document.getElementById("btnNova").addEventListener("click", () => abrirModal(-1));
     document.getElementById("btnCancelar").addEventListener("click", () => document.getElementById("modal").close());
     document.getElementById("busca").addEventListener("input", render);
     document.getElementById("filtroStatus").addEventListener("change", render);
     document.getElementById("filtroModalidade").addEventListener("change", render);
+    document.getElementById("btnSync").addEventListener("click", sincronizar);
+    document.getElementById("btnClearCache").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(HIST_KEY);
+      vagas = [];
+      render();
+      sincronizar();
+    });
     document.getElementById("btnExport").addEventListener("click", () => {
-      const headers = ["id","empresa","cargo","modalidade","localizacao","match","status","etapa","ultimaAtualizacao","link","proximaAcao","observacoes"];
+      const headers = ["_row","id","empresa","cargo","modalidade","localizacao","match","status","ultimaAtualizacao","link","proximaAcao","observacoes"];
       const lines = [headers.join(";"), ...vagas.map(v => headers.map(h => `"${String(v[h] ?? "").replace(/"/g, '""')}"`).join(";"))];
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "controle_vagas_tiago_pacheco.csv"; a.click();
     });
-    document.getElementById("btnSync").addEventListener("click", async () => {
-      if (!API_URL) { document.getElementById("feedback").textContent = "Defina API_URL no index.html para puxar dados do Apps Script."; return; }
-      try {
-        const res = await fetch(API_URL); const json = await res.json();
-        if (Array.isArray(json.vagas)) { vagas = json.vagas; saveState(); render(); document.getElementById("syncStatus").textContent = "Sincronizado com Apps Script."; }
-      } catch (err) { document.getElementById("feedback").textContent = `Erro ao sincronizar: ${err.message}`; }
-    });
-    loadState(); render();
+
+    loadState();
+    render();
+    sincronizar();
   </script>
 </body>
 </html>
-
-
-
