@@ -1274,24 +1274,49 @@
             ultimaAtualizacao: hoje
           };
 
+          // Mantém a vaga no painel mesmo se a conexão falhar.
           vagas.unshift(nova);
-
-          addHistory(
-            data.id,
-            "Novo",
-            data.status,
-            motivo
-          );
-
+          addHistory(data.id, "Novo", data.status, motivo);
           saveState();
           render();
-
           document.getElementById("modal").close();
 
-          setFeedback(
-            "Nova vaga adicionada localmente. O doPost atual exige uma linha existente na planilha.",
-            "warn"
-          );
+          try {
+            const resposta = await postApi({
+              action: "create",
+              vaga: {
+                id: data.id,
+                empresa: data.empresa,
+                cargo: data.cargo,
+                modalidade: data.modalidade,
+                localizacao: data.localizacao,
+                match: matchNum === "" ? "" : matchNum,
+                status: data.status,
+                link: data.link,
+                proximaAcao: data.proximaAcao,
+                observacoes: data.observacoes,
+                motivo
+              }
+            });
+
+            if (!resposta || resposta.ok !== true || !resposta.row) {
+              throw new Error("O Apps Script não confirmou a inclusão da nova linha.");
+            }
+
+            nova._row = Number(resposta.row);
+            saveState();
+            render();
+            setFeedback(
+              `Nova vaga gravada no Google Sheets na linha ${nova._row}.`,
+              "ok"
+            );
+          } catch (err) {
+            console.error("Erro ao cadastrar vaga no Apps Script:", err);
+            setFeedback(
+              `Vaga mantida no cache local, mas não foi gravada na planilha: ${err.message}. Tente sincronizar após corrigir a API.`,
+              "warn"
+            );
+          }
         }
       });
 
