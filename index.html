@@ -490,14 +490,14 @@
     // 2. FUNÇÕES AUXILIARES
     // =====================================================
 
-    function escapeAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/'/g, "'")
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
-    }
+function escapeAttr(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 
     function setFeedback(text, type = "ok") {
       const el = document.getElementById("feedback");
