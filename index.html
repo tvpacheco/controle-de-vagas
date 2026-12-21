@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Painel de Controle de Vagas — Tiago Pacheco</title>
   <style>
     :root {
@@ -148,6 +149,14 @@
 
     let vagas = [], historico = [], editIndex = -1;
 
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/"/g, """)
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
+    }
+
     function setFeedback(text, type = "ok") {
       const el = document.getElementById("feedback");
       el.textContent = text;
@@ -220,7 +229,7 @@
       const current = sel.value;
       const statuses = [...new Set(vagas.map(v => v.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
       sel.innerHTML = `<option value="">Todos os status (${vagas.length})</option>` +
-        statuses.map(s => `<option value="${s.replace(/"/g, """)}">${s}</option>`).join("");
+        statuses.map(s => `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`).join("");
       if (statuses.includes(current)) sel.value = current;
     }
 
@@ -254,27 +263,28 @@
         .sort((a, b) => b[1] - a[1])
         .map(([k, n]) => {
           const pct = total ? Math.round((n / total) * 100) : 0;
-          return `<div class="bar-row"><div class="bar-head"><span>${k}</span><span>${n} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+          return `<div class="bar-row"><div class="bar-head"><span>${escapeAttr(k)}</span><span>${n} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
         }).join("") || "<div class='sub'>Sem dados</div>";
 
-      document.getElementById("radarList").innerHTML = RADAR_ITEMS.map(r => `<div class="hist-item">${r}</div>`).join("");
+      document.getElementById("radarList").innerHTML = RADAR_ITEMS.map(r => `<div class="hist-item">${escapeAttr(r)}</div>`).join("");
 
       document.getElementById("tbody").innerHTML = filtradas.map(v => {
         const idx = vagas.indexOf(v);
-        const linkHtml = v.link ? `<br/><a href="${v.link}" target="_blank" rel="noopener">Abrir vaga</a>` : "";
+        const safeLink = /^https?:\/\//i.test(v.link) ? escapeAttr(v.link) : "";
+        const linkHtml = safeLink ? `<br/><a href="${safeLink}" target="_blank" rel="noopener">Abrir vaga</a>` : "";
         return `<tr>
-          <td><strong>${v.id}</strong><br/><span class="sub">Linha ${v._row}</span></td>
-          <td><strong>${v.empresa || "-"}</strong><br/><span class="sub">${v.cargo || "-"}</span>${linkHtml}</td>
-          <td>${v.localizacao || "-"}<br/><span class="sub">${v.modalidade}</span></td>
+          <td><strong>${escapeAttr(v.id)}</strong><br/><span class="sub">Linha ${v._row}</span></td>
+          <td><strong>${escapeAttr(v.empresa || "-")}</strong><br/><span class="sub">${escapeAttr(v.cargo || "-")}</span>${linkHtml}</td>
+          <td>${escapeAttr(v.localizacao || "-")}<br/><span class="sub">${escapeAttr(v.modalidade)}</span></td>
           <td>${v.match !== "" && Number(v.match) > 0 ? v.match + "%" : "-"}</td>
-          <td><span class="pill">${v.status}</span>${v.proximaAcao ? `<br/><span class="sub">${v.proximaAcao}</span>` : ""}</td>
-          <td>${v.ultimaAtualizacao || "-"}</td>
+          <td><span class="pill">${escapeAttr(v.status)}</span>${v.proximaAcao ? `<br/><span class="sub">${escapeAttr(v.proximaAcao)}</span>` : ""}</td>
+          <td>${escapeAttr(v.ultimaAtualizacao || "-")}</td>
           <td><button onclick="abrirModal(${idx})">Editar</button></td>
         </tr>`;
       }).join("") || `<tr><td colspan="7" class="sub">Nenhuma vaga encontrada. Clique em Sincronizar para carregar da planilha.</td></tr>`;
 
       document.getElementById("historico").innerHTML = historico.map(h =>
-        `<div class="hist-item"><strong>${h.data}</strong> · ${h.id}: ${h.anterior} → <strong>${h.novo}</strong> (${h.motivo})</div>`
+        `<div class="hist-item"><strong>${escapeAttr(h.data)}</strong> · ${escapeAttr(h.id)}: ${escapeAttr(h.anterior)} → <strong>${escapeAttr(h.novo)}</strong> (${escapeAttr(h.motivo)})</div>`
       ).join("") || "<div class='sub'>Nenhuma alteração registrada nesta sessão.</div>";
     }
 
