@@ -190,6 +190,40 @@
       color: var(--muted);
       position: sticky;
       top: 0;
+      white-space: nowrap;
+    }
+
+    th[data-sort] {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th[data-sort]:hover {
+      color: var(--accent);
+    }
+
+    .sort-indicator {
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    .radar-item {
+      border-left: 3px solid var(--border);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--panel-2);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+    }
+
+    .radar-item.high { border-left-color: var(--err); }
+    .radar-item.medium { border-left-color: var(--warn); }
+    .radar-item.info { border-left-color: var(--accent); }
+
+    .radar-meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 3px;
     }
 
     .pill {
@@ -344,18 +378,27 @@
         <option value="Presencial">Presencial</option>
         <option value="Não informado">Não informado</option>
       </select>
+
+      <select id="filtroMatch" aria-label="Filtrar por match">
+        <option value="">Todos os matches</option>
+        <option value="80">80% ou mais</option>
+        <option value="60-79">De 60% a 79%</option>
+        <option value="40-59">De 40% a 59%</option>
+        <option value="0-39">Abaixo de 40%</option>
+        <option value="sem">Sem match informado</option>
+      </select>
     </section>
 
     <section class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>ID / Linha</th>
-            <th>Empresa / Cargo</th>
-            <th>Canal / Modalidade</th>
-            <th>Match</th>
-            <th>Status / Origem</th>
-            <th>Atualização</th>
+            <th data-sort="id">ID / Linha <span class="sort-indicator"></span></th>
+            <th data-sort="empresa">Empresa / Cargo <span class="sort-indicator"></span></th>
+            <th data-sort="localizacao">Canal / Modalidade <span class="sort-indicator"></span></th>
+            <th data-sort="match">Match <span class="sort-indicator"></span></th>
+            <th data-sort="status">Status / Origem <span class="sort-indicator"></span></th>
+            <th data-sort="ultimaAtualizacao">Atualização <span class="sort-indicator"></span></th>
             <th>Ações</th>
           </tr>
         </thead>
@@ -476,28 +519,23 @@
       "painel_vagas_hist_v1"
     ];
 
-    const RADAR_ITEMS = [
-      "CI&T [Job-33118] Senior Squad Leader — monitorar retorno",
-      "NAVA — Scrum Master Sênior (entrevista digital por IA)",
-      "Digisystem — Scrum Master (pré-entrevista)"
-    ];
-
     let vagas = [];
     let historico = [];
     let editIndex = -1;
+    let sortState = { key: "ultimaAtualizacao", direction: "desc" };
 
     // =====================================================
     // 2. FUNÇÕES AUXILIARES
     // =====================================================
 
-function escapeAttr(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
     function setFeedback(text, type = "ok") {
       const el = document.getElementById("feedback");
@@ -709,6 +747,111 @@ function escapeAttr(str) {
       historico = historico.slice(0, 50);
     }
 
+    function parseDateValue(value) {
+      if (!value) return null;
+      const text = String(value).trim();
+      const br = text.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (br) {
+        return new Date(
+          Number(br[3]), Number(br[2]) - 1, Number(br[1]),
+          Number(br[4] || 0), Number(br[5] || 0), Number(br[6] || 0)
+        );
+      }
+      const parsed = new Date(text);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function compareVagas(a, b, key) {
+      let result = 0;
+      if (key === "match") {
+        const av = normalizarMatch(a.match);
+        const bv = normalizarMatch(b.match);
+        if (av === "" && bv !== "") return 1;
+        if (bv === "" && av !== "") return -1;
+        result = Number(av || 0) - Number(bv || 0);
+      } else if (key === "ultimaAtualizacao") {
+        const aDate = parseDateValue(a.ultimaAtualizacao);
+        const bDate = parseDateValue(b.ultimaAtualizacao);
+        if (!aDate && bDate) return 1;
+        if (!bDate && aDate) return -1;
+        result = (aDate?.getTime() ?? 0) - (bDate?.getTime() ?? 0);
+      } else {
+        const fields = {
+          id: a.id,
+          empresa: a.empresa,
+          localizacao: a.localizacao,
+          status: a.status
+        };
+        const otherFields = {
+          id: b.id,
+          empresa: b.empresa,
+          localizacao: b.localizacao,
+          status: b.status
+        };
+        result = String(fields[key] ?? "").localeCompare(
+          String(otherFields[key] ?? ""), "pt-BR", { numeric: true, sensitivity: "base" }
+        );
+      }
+      return sortState.direction === "asc" ? result : -result;
+    }
+
+    function atualizarIndicadoresOrdenacao() {
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        const active = th.dataset.sort === sortState.key;
+        const indicator = th.querySelector(".sort-indicator");
+        if (indicator) indicator.textContent = active
+          ? (sortState.direction === "asc" ? "▲" : "▼")
+          : "↕";
+        th.setAttribute("aria-sort", active
+          ? (sortState.direction === "asc" ? "ascending" : "descending")
+          : "none");
+      });
+    }
+
+    function gerarAlertasRadar() {
+      const alertas = [];
+      const agora = new Date();
+
+      vagas.forEach(v => {
+        const status = String(v.status || "").toLowerCase();
+        const match = normalizarMatch(v.match);
+        const atualizacao = parseDateValue(v.ultimaAtualizacao);
+        const diasSemAtualizacao = atualizacao
+          ? Math.floor((agora.getTime() - atualizacao.getTime()) / 86400000)
+          : null;
+        const identificacao = `${v.empresa || "Empresa não informada"} · ${v.cargo || v.id}`;
+
+        if (/entrevista/.test(status)) {
+          alertas.push({ nivel: "high", prioridade: 1, titulo: "Entrevista", detalhe: identificacao, complemento: `Status: ${v.status}` });
+        }
+
+        if (/ação pendente|pendente/.test(status)) {
+          alertas.push({ nivel: "high", prioridade: 1, titulo: "Ação pendente", detalhe: identificacao, complemento: v.proximaAcao || `Status: ${v.status}` });
+        } else if (v.proximaAcao && v.proximaAcao.trim()) {
+          alertas.push({ nivel: "medium", prioridade: 2, titulo: "Próxima ação", detalhe: identificacao, complemento: v.proximaAcao });
+        }
+
+        if (diasSemAtualizacao !== null && diasSemAtualizacao >= 7 && status !== "encerrada") {
+          alertas.push({ nivel: "medium", prioridade: 2, titulo: "Sem atualização há 7 dias ou mais", detalhe: identificacao, complemento: `Última atualização: ${v.ultimaAtualizacao}` });
+        }
+
+        if (match !== "" && match >= 80 && status !== "encerrada") {
+          alertas.push({ nivel: "info", prioridade: 3, titulo: `Match alto: ${match}%`, detalhe: identificacao, complemento: "Oportunidade com alta aderência ao perfil." });
+        }
+      });
+
+      historico.slice(0, 5).forEach(h => {
+        alertas.push({
+          nivel: "info", prioridade: 4, titulo: "Movimentação recente",
+          detalhe: `${h.id || "Vaga"}: ${h.anterior || "Novo"} → ${h.novo || "Atualizado"}`,
+          complemento: `${h.data || "Data não informada"} · ${h.motivo || "Atualização registrada"}`
+        });
+      });
+
+      alertas.sort((a, b) => a.prioridade - b.prioridade);
+      return alertas.slice(0, 10);
+    }
+
     // =====================================================
     // 5. FILTROS
     // =====================================================
@@ -751,7 +894,17 @@ function escapeAttr(str) {
       const fMod =
         document.getElementById("filtroModalidade").value;
 
-      const filtradas = vagas.filter(v =>
+      const fMatch = document.getElementById("filtroMatch").value;
+
+      const filtradas = vagas.filter(v => {
+        const match = normalizarMatch(v.match);
+        const atendeMatch = !fMatch ||
+          (fMatch === "sem" && match === "") ||
+          (fMatch === "80" && match !== "" && match >= 80) ||
+          (fMatch === "60-79" && match !== "" && match >= 60 && match <= 79) ||
+          (fMatch === "40-59" && match !== "" && match >= 40 && match <= 59) ||
+          (fMatch === "0-39" && match !== "" && match < 40);
+        return (
         (
           !q ||
           [
@@ -764,8 +917,13 @@ function escapeAttr(str) {
           ].join(" ").toLowerCase().includes(q)
         ) &&
         (!fStatus || v.status === fStatus) &&
-        (!fMod || v.modalidade === fMod)
-      );
+        (!fMod || v.modalidade === fMod) &&
+        atendeMatch
+        );
+      });
+
+      filtradas.sort((a, b) => compareVagas(a, b, sortState.key));
+      atualizarIndicadoresOrdenacao();
 
       const total = vagas.length;
 
@@ -845,12 +1003,18 @@ function escapeAttr(str) {
           .join("") ||
           "<div class='sub'>Sem dados</div>";
 
-      // Radar
+      // Radar operacional e estratégico, calculado a partir dos dados atuais
 
-      document.getElementById("radarList").innerHTML =
-        RADAR_ITEMS.map(r =>
-          `<div class="hist-item">${escapeAttr(r)}</div>`
-        ).join("");
+      const alertas = gerarAlertasRadar();
+      document.getElementById("radarList").innerHTML = alertas.length
+        ? alertas.map(a => `
+            <div class="radar-item ${a.nivel}">
+              <strong>${escapeAttr(a.titulo)}</strong>
+              <div>${escapeAttr(a.detalhe)}</div>
+              <div class="radar-meta">${escapeAttr(a.complemento)}</div>
+            </div>
+          `).join("")
+        : '<div class="sub">Nenhum alerta identificado com os dados disponíveis.</div>';
 
       // Tabela de vagas
 
@@ -1250,6 +1414,23 @@ function escapeAttr(str) {
       .addEventListener("change", render);
 
     document
+      .getElementById("filtroMatch")
+      .addEventListener("change", render);
+
+    document.querySelector("thead").addEventListener("click", (event) => {
+      const th = event.target.closest("th[data-sort]");
+      if (!th) return;
+      const key = th.dataset.sort;
+      if (sortState.key === key) {
+        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+      } else {
+        sortState.key = key;
+        sortState.direction = key === "ultimaAtualizacao" || key === "match" ? "desc" : "asc";
+      }
+      render();
+    });
+
+    document
       .getElementById("btnSync")
       .addEventListener("click", sincronizar);
 
@@ -1263,7 +1444,9 @@ function escapeAttr(str) {
         historico = [];
 
         render();
-        sincronizar();
+        document.getElementById("syncStatus").textContent =
+          "Cache local limpo · sincronização manual disponível.";
+        setFeedback("Cache local removido. Clique em Sincronizar para carregar a planilha.", "warn");
       });
 
     // =====================================================
@@ -1320,7 +1503,10 @@ function escapeAttr(str) {
 
     loadState();
     render();
-    sincronizar();
+    document.getElementById("syncStatus").textContent =
+      vagas.length
+        ? `Cache local carregado · ${vagas.length} vagas · sincronização manual.`
+        : "Cache local carregado · clique em Sincronizar para consultar a planilha.";
 
   </script>
 </body>
